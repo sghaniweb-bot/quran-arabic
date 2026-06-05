@@ -1,0 +1,838 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>قرآن · Quranic Arabic</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,700;1,400&family=DM+Mono:wght@400;500&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#1a1410;--cream:#f5f0e8;--green:#2d6a4f;--gold:#d4a843;
+  --sage:#52796f;--dusty:#8b7355;--light:#ece7dc;--white:#faf8f3;
+  --green2:#1b4332;--amber:#e76f51;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'DM Mono',monospace;background:var(--cream);color:var(--ink);}
+
+/* HEADER */
+.hdr{background:var(--green2);padding:12px 18px;display:flex;align-items:center;
+  justify-content:space-between;border-bottom:3px solid var(--gold);
+  position:sticky;top:0;z-index:99;}
+.logo{font-family:'Fraunces',serif;font-size:1.3rem;font-weight:700;
+  display:flex;align-items:baseline;gap:8px;}
+.logo-ar{font-family:'Amiri',serif;color:var(--gold);font-size:1.5rem;}
+.logo-en{color:var(--cream);font-style:italic;font-size:1rem;}
+.streak{background:var(--green);color:#fff;padding:4px 12px;
+  border-radius:20px;font-size:0.7rem;}
+
+/* TABS */
+.tabs{display:flex;background:var(--green2);border-bottom:1px solid #0d2818;
+  overflow-x:auto;scrollbar-width:none;}
+.tabs::-webkit-scrollbar{display:none;}
+.tab{flex-shrink:0;padding:10px 16px;font-family:'DM Mono',monospace;
+  font-size:0.62rem;letter-spacing:1px;text-transform:uppercase;
+  color:rgba(245,240,232,0.4);cursor:pointer;border:none;background:none;
+  border-bottom:2px solid transparent;white-space:nowrap;transition:all 0.2s;}
+.tab.active{color:var(--gold);border-bottom-color:var(--gold);}
+
+/* PANELS */
+.panel{display:none;padding:18px 16px 40px;max-width:680px;margin:0 auto;}
+.panel.active{display:block;}
+.ptitle{font-family:'Fraunces',serif;font-size:1.35rem;font-weight:700;margin-bottom:3px;}
+.psub{font-size:0.67rem;color:var(--dusty);margin-bottom:18px;}
+
+/* STATS */
+.srow{display:flex;gap:9px;margin-bottom:16px;}
+.stat{flex:1;background:var(--white);border:1.5px solid var(--light);
+  border-radius:10px;padding:11px 6px;text-align:center;}
+.sn{font-family:'Fraunces',serif;font-size:1.5rem;font-weight:700;color:var(--green);}
+.sl{font-size:0.57rem;color:var(--dusty);text-transform:uppercase;letter-spacing:0.8px;margin-top:1px;}
+
+/* CHIPS */
+.chips{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:16px;}
+.chip{background:var(--white);border:1.5px solid var(--light);border-radius:7px;
+  padding:6px 11px;font-size:0.63rem;letter-spacing:0.6px;text-transform:uppercase;
+  cursor:pointer;color:var(--dusty);transition:all 0.15s;}
+.chip.active{background:var(--green);color:#fff;border-color:var(--green);}
+.chip:hover{border-color:var(--green);}
+
+/* PROGRESS BAR */
+.pbar{background:var(--light);border-radius:3px;height:4px;margin-bottom:11px;overflow:hidden;}
+.pfill{background:var(--green);height:100%;border-radius:3px;transition:width 0.4s;}
+.pctr{font-size:0.65rem;color:var(--dusty);margin-bottom:11px;}
+
+/* FLASHCARD */
+.cwrap{perspective:1000px;margin-bottom:14px;cursor:pointer;}
+.card{position:relative;width:100%;height:230px;
+  transform-style:preserve-3d;transition:transform 0.55s cubic-bezier(.4,0,.2,1);
+  border-radius:13px;}
+.card.flipped{transform:rotateY(180deg);}
+.cf,.cb{position:absolute;inset:0;backface-visibility:hidden;
+  -webkit-backface-visibility:hidden;border-radius:13px;
+  display:flex;flex-direction:column;align-items:center;
+  justify-content:center;padding:22px;border:2px solid var(--light);}
+.cf{background:var(--white);}
+.cb{background:var(--green2);color:var(--cream);transform:rotateY(180deg);border-color:var(--gold);}
+.c-ar{font-family:'Amiri',serif;font-size:3.4rem;direction:rtl;
+  line-height:1.2;color:var(--ink);margin-bottom:4px;}
+.c-rom{font-size:0.82rem;color:var(--dusty);font-style:italic;margin-bottom:3px;}
+.c-root{font-size:0.65rem;color:var(--green);letter-spacing:0.5px;margin-bottom:2px;}
+.c-tap{font-size:0.58rem;color:var(--dusty);letter-spacing:1px;text-transform:uppercase;margin-top:8px;}
+.c-en{font-family:'Fraunces',serif;font-size:1.7rem;font-weight:700;color:var(--cream);margin-bottom:5px;}
+.c-occur{font-size:0.65rem;color:var(--gold);margin-bottom:6px;letter-spacing:0.5px;}
+.c-exar{font-family:'Amiri',serif;font-size:1.1rem;direction:rtl;
+  color:rgba(245,240,232,0.8);text-align:center;margin-top:4px;line-height:1.6;}
+.c-exen{font-size:0.63rem;color:rgba(245,240,232,0.5);font-style:italic;
+  margin-top:3px;text-align:center;}
+
+/* BUTTONS */
+.spkbtn{display:block;margin:0 auto 11px;background:var(--gold);border:none;
+  border-radius:7px;padding:8px 16px;font-size:0.7rem;
+  font-family:'DM Mono',monospace;cursor:pointer;color:var(--ink);}
+.rrow{display:flex;gap:9px;margin-bottom:11px;}
+.rb{flex:1;padding:10px 6px;border-radius:9px;border:2px solid;
+  font-family:'DM Mono',monospace;font-size:0.67rem;font-weight:500;cursor:pointer;
+  transition:all 0.15s;text-align:center;}
+.rb.hard{background:#fdf0ec;border-color:var(--amber);color:var(--amber);}
+.rb.ok{background:#faf5e8;border-color:var(--gold);color:#8a6b20;}
+.rb.easy{background:#edf4ee;border-color:var(--sage);color:var(--sage);}
+.shuf{width:100%;padding:9px;border:1.5px dashed var(--dusty);border-radius:7px;
+  background:transparent;font-family:'DM Mono',monospace;font-size:0.67rem;
+  color:var(--dusty);cursor:pointer;margin-bottom:14px;}
+.shuf:hover{border-color:var(--green);color:var(--green);}
+
+/* GENERATE BOX */
+.genbox{background:var(--green2);border-radius:11px;padding:16px;margin-top:2px;}
+.gentitle{font-family:'Fraunces',serif;color:var(--gold);font-size:0.95rem;margin-bottom:3px;}
+.gensub{font-size:0.62rem;color:rgba(245,240,232,0.5);margin-bottom:11px;}
+.genrow{display:flex;gap:7px;margin-bottom:8px;}
+.genin{flex:1;background:rgba(255,255,255,0.1);border:1.5px solid rgba(255,255,255,0.2);
+  border-radius:7px;padding:8px 11px;font-family:'DM Mono',monospace;
+  font-size:0.75rem;color:var(--cream);outline:none;}
+.genin::placeholder{color:rgba(245,240,232,0.3);}
+.genin:focus{border-color:var(--gold);}
+.genbtn{background:var(--gold);color:var(--ink);border:none;border-radius:7px;
+  padding:8px 14px;font-family:'DM Mono',monospace;font-size:0.7rem;
+  font-weight:500;cursor:pointer;white-space:nowrap;}
+.genbtn:disabled{opacity:0.5;cursor:not-allowed;}
+.genst{font-size:0.67rem;min-height:16px;margin-bottom:8px;color:var(--cream);}
+.ideas{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;}
+.idea{background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.13);
+  border-radius:13px;padding:4px 10px;font-size:0.6rem;
+  color:rgba(245,240,232,0.6);cursor:pointer;transition:all 0.15s;}
+.idea:hover{background:rgba(212,168,67,0.2);border-color:var(--gold);color:var(--gold);}
+.paste-area{display:none;margin-top:10px;}
+.paste-label{font-size:0.6rem;color:rgba(245,240,232,0.5);margin-bottom:5px;}
+.paste-ta{width:100%;height:64px;background:rgba(255,255,255,0.08);
+  border:1.5px solid rgba(255,255,255,0.18);border-radius:7px;padding:8px;
+  font-family:'DM Mono',monospace;font-size:0.65rem;color:var(--cream);
+  outline:none;resize:none;}
+.paste-btn{margin-top:6px;width:100%;padding:8px;background:var(--gold);
+  color:var(--ink);border:none;border-radius:7px;font-family:'DM Mono',monospace;
+  font-size:0.7rem;cursor:pointer;}
+
+/* VERSES */
+.vlist{display:flex;flex-direction:column;gap:12px;}
+.vcard{background:var(--white);border:1.5px solid var(--light);border-radius:11px;
+  padding:16px;transition:border-color 0.15s;}
+.vcard:hover{border-color:var(--gold);}
+.v-ar{font-family:'Amiri',serif;font-size:1.4rem;direction:rtl;
+  line-height:2;color:var(--ink);text-align:right;margin-bottom:8px;}
+.v-en{font-size:0.78rem;color:var(--dusty);line-height:1.6;font-style:italic;margin-bottom:8px;}
+.v-ref{font-size:0.62rem;color:var(--green);font-weight:500;letter-spacing:0.5px;}
+.v-spk{background:var(--gold);border:none;border-radius:6px;padding:5px 11px;
+  font-size:0.62rem;font-family:'DM Mono',monospace;cursor:pointer;color:var(--ink);margin-top:8px;display:block;}
+
+/* QUIZ */
+.q-ar{font-family:'Amiri',serif;font-size:3rem;text-align:center;
+  margin:14px 0 4px;direction:rtl;line-height:1.2;}
+.q-sub{font-size:0.67rem;color:var(--dusty);text-align:center;margin-bottom:4px;}
+.q-rom{font-size:0.82rem;color:var(--dusty);font-style:italic;text-align:center;margin-bottom:14px;}
+.q-hear{background:var(--gold);border:none;border-radius:15px;padding:6px 15px;
+  font-size:0.67rem;font-family:'DM Mono',monospace;cursor:pointer;color:var(--ink);
+  display:block;margin:0 auto 16px;}
+.q-opts{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:13px;}
+.q-opt{background:var(--white);border:1.5px solid var(--light);border-radius:9px;
+  padding:13px;font-family:'DM Mono',monospace;font-size:0.82rem;cursor:pointer;
+  transition:all 0.15s;text-align:center;}
+.q-opt:hover{border-color:var(--green);}
+.q-opt.cor{background:#edf4ee;border-color:var(--sage);color:var(--sage);}
+.q-opt.wrg{background:#fdf0ec;border-color:var(--amber);color:var(--amber);}
+.q-opt.dis{pointer-events:none;opacity:0.5;}
+.q-fb{text-align:center;font-size:0.8rem;min-height:20px;margin-bottom:12px;}
+.q-fb.g{color:var(--sage);}
+.q-fb.b{color:var(--amber);}
+.nxtbtn{width:100%;padding:11px;background:var(--green);color:#fff;border:none;
+  border-radius:9px;font-family:'DM Mono',monospace;font-size:0.75rem;
+  letter-spacing:1px;text-transform:uppercase;cursor:pointer;}
+
+/* TUTOR CHAT */
+.qrow{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px;}
+.qchip{background:var(--white);border:1.5px solid var(--light);border-radius:15px;
+  padding:6px 11px;font-family:'DM Mono',monospace;font-size:0.6rem;
+  cursor:pointer;color:var(--dusty);transition:all 0.15s;}
+.qchip:hover{border-color:var(--gold);color:var(--ink);}
+.chatbox{background:var(--white);border:1.5px solid var(--light);border-radius:11px;
+  padding:14px;height:320px;overflow-y:auto;display:flex;flex-direction:column;
+  gap:10px;margin-bottom:12px;}
+.cmsg{display:flex;flex-direction:column;gap:3px;max-width:88%;}
+.cmsg.ai{align-self:flex-start;}
+.cmsg.user{align-self:flex-end;}
+.clbl{font-size:0.57rem;color:var(--dusty);letter-spacing:0.7px;text-transform:uppercase;}
+.cmsg.user .clbl{text-align:right;}
+.cbbl{padding:9px 13px;border-radius:9px;font-size:0.8rem;line-height:1.55;}
+.cmsg.ai .cbbl{background:var(--light);color:var(--ink);}
+.cmsg.user .cbbl{background:var(--green);color:#fff;}
+.c-ar-msg{font-family:'Amiri',serif;font-size:1.05rem;direction:rtl;display:block;
+  margin-top:4px;color:var(--gold);}
+.typing-dot{color:var(--dusty);font-style:italic;font-size:0.78rem;}
+.cinrow{display:flex;gap:8px;}
+.cin{flex:1;background:var(--white);border:1.5px solid var(--light);border-radius:8px;
+  padding:9px 12px;font-family:'DM Mono',monospace;font-size:0.78rem;
+  color:var(--ink);outline:none;}
+.cin:focus{border-color:var(--green);}
+.csend{background:var(--green);color:#fff;border:none;border-radius:8px;
+  padding:9px 16px;font-family:'DM Mono',monospace;font-size:0.75rem;cursor:pointer;}
+
+/* PROGRESS */
+.psec{background:var(--white);border:1.5px solid var(--light);border-radius:11px;
+  padding:16px;margin-bottom:13px;}
+.psec h3{font-family:'Fraunces',serif;font-size:0.95rem;margin-bottom:12px;}
+.brow{margin-bottom:10px;}
+.blbl{display:flex;justify-content:space-between;font-size:0.63rem;
+  color:var(--dusty);margin-bottom:3px;text-transform:uppercase;letter-spacing:0.5px;}
+.btrk{background:var(--light);border-radius:3px;height:6px;overflow:hidden;}
+.bfil{height:100%;border-radius:3px;transition:width 1s ease;}
+.bfil.g{background:var(--green);}
+.bfil.go{background:var(--gold);}
+.bfil.s{background:var(--sage);}
+.hmwrap{display:flex;gap:3px;flex-wrap:wrap;margin-top:6px;}
+.hmc{width:13px;height:13px;border-radius:2px;background:var(--light);}
+.hmc.l1{background:rgba(45,106,79,0.2);}
+.hmc.l2{background:rgba(45,106,79,0.45);}
+.hmc.l3{background:rgba(45,106,79,0.7);}
+.hmc.l4{background:var(--green);}
+.tip{background:var(--green2);color:var(--cream);border-radius:9px;
+  padding:13px 15px;font-size:0.74rem;line-height:1.55;display:flex;gap:9px;margin-bottom:10px;}
+.tip-ar{font-family:'Amiri',serif;font-size:1rem;color:var(--gold);}
+
+@media(max-width:420px){
+  .q-opts{grid-template-columns:1fr;}
+  .c-ar{font-size:2.8rem;}
+  .q-ar{font-size:2.4rem;}
+}
+</style>
+</head>
+<body>
+
+<div class="hdr">
+  <div class="logo">
+    <span class="logo-ar">قرآن</span>
+    <span class="logo-en">Quranic Arabic</span>
+  </div>
+  <div class="streak">🌙 <span id="streakNum">0</span> day streak</div>
+</div>
+
+<div class="tabs">
+  <button class="tab active" onclick="showTab('cards',this)">Cards</button>
+  <button class="tab" onclick="showTab('verses',this)">Verses</button>
+  <button class="tab" onclick="showTab('roots',this)">Roots</button>
+  <button class="tab" onclick="showTab('quiz',this)">Quiz</button>
+  <button class="tab" onclick="showTab('tutor',this)">Tutor</button>
+  <button class="tab" onclick="showTab('prog',this)">Progress</button>
+</div>
+
+<!-- FLASHCARDS -->
+<div class="panel active" id="panel-cards">
+  <div class="srow">
+    <div class="stat"><div class="sn" id="fcSeen">0</div><div class="sl">Seen</div></div>
+    <div class="stat"><div class="sn" id="fcEasy">0</div><div class="sl">Known</div></div>
+    <div class="stat"><div class="sn" id="fcLeft">0</div><div class="sl">Left</div></div>
+  </div>
+  <div class="chips" id="catChips"></div>
+  <div class="pbar"><div class="pfill" id="fcBar" style="width:0%"></div></div>
+  <div class="pctr" id="fcCtr">Word 1 of 50</div>
+  <div class="cwrap" onclick="flipCard()">
+    <div class="card" id="theCard">
+      <div class="cf">
+        <div class="c-ar" id="cAr"></div>
+        <div class="c-rom" id="cRom"></div>
+        <div class="c-root" id="cRoot"></div>
+        <div class="c-tap">tap to reveal meaning</div>
+      </div>
+      <div class="cb">
+        <div class="c-en" id="cEn"></div>
+        <div class="c-occur" id="cOccur"></div>
+        <div class="c-exar" id="cExAr"></div>
+        <div class="c-exen" id="cExEn"></div>
+      </div>
+    </div>
+  </div>
+  <button class="spkbtn" onclick="spkCard()">🔊 Listen</button>
+  <div class="rrow">
+    <button class="rb hard" onclick="rate('hard')">🔄 Review</button>
+    <button class="rb ok" onclick="rate('ok')">🤔 Good</button>
+    <button class="rb easy" onclick="rate('easy')">✓ Known</button>
+  </div>
+  <button class="shuf" onclick="shuffle()">↺ Shuffle</button>
+
+  <div class="genbox">
+    <div class="gentitle">✨ Generate Word Set</div>
+    <div class="gensub">Claude generates 8 Quranic words on any theme — auto-loads as a new category</div>
+    <div class="genrow">
+      <input class="genin" id="genIn" placeholder="e.g. mercy, prayer, paradise…" onkeydown="if(event.key==='Enter')doGen()">
+      <button class="genbtn" id="genBtn" onclick="doGen()">Generate ↗</button>
+    </div>
+    <div class="genst" id="genSt"></div>
+    <div class="ideas">
+      <span class="idea" onclick="doGenT('attributes of Allah')">🌟 Allah's Names</span>
+      <span class="idea" onclick="doGenT('prayer and worship')">🕌 Prayer</span>
+      <span class="idea" onclick="doGenT('paradise and jannah')">🌴 Jannah</span>
+      <span class="idea" onclick="doGenT('prophets and messengers')">📖 Prophets</span>
+      <span class="idea" onclick="doGenT('day of judgment')">⚖️ Judgment Day</span>
+      <span class="idea" onclick="doGenT('family and relationships')">👨‍👩‍👧 Family</span>
+      <span class="idea" onclick="doGenT('nature and creation')">🌿 Creation</span>
+      <span class="idea" onclick="doGenT('ethics and character')">💎 Character</span>
+    </div>
+    <div class="paste-area" id="pasteArea">
+      <div class="paste-label">Paste Claude's JSON response here then tap Load:</div>
+      <textarea class="paste-ta" id="pasteTA" placeholder='[{"ar":"...","rom":"...","en":"...","root":"...","occur":"...","ex":"...","exEn":"..."}]'></textarea>
+      <button class="paste-btn" onclick="loadPaste()">Load words ✓</button>
+    </div>
+  </div>
+</div>
+
+<!-- VERSES -->
+<div class="panel" id="panel-verses">
+  <div class="ptitle">Quranic Verses</div>
+  <div class="psub">Key ayat with word-by-word context · tap 🔊 to hear</div>
+  <div class="chips" id="verseChips"></div>
+  <div class="vlist" id="verseList"></div>
+</div>
+
+<!-- ROOTS -->
+<div class="panel" id="panel-roots">
+  <div class="ptitle">Root System</div>
+  <div class="psub">Arabic roots — the key to unlocking Quranic vocabulary</div>
+  <div id="rootList"></div>
+</div>
+
+<!-- QUIZ -->
+<div class="panel" id="panel-quiz">
+  <div class="srow">
+    <div class="stat"><div class="sn" id="qSc">0</div><div class="sl">Score</div></div>
+    <div class="stat"><div class="sn" id="qTot">0</div><div class="sl">Done</div></div>
+    <div class="stat"><div class="sn" id="qStrk">0</div><div class="sl">Streak</div></div>
+  </div>
+  <div class="pbar" style="margin-bottom:6px"><div class="pfill" id="qBar" style="width:0%"></div></div>
+  <div class="pctr" id="qCtr">Question 1</div>
+  <div class="q-ar" id="qAr">—</div>
+  <div class="q-sub">What is the meaning of this Quranic word?</div>
+  <div class="q-rom" id="qRom"></div>
+  <button class="q-hear" onclick="spkQuiz()">🔊 Hear it</button>
+  <div class="q-opts" id="qOpts"></div>
+  <div class="q-fb" id="qFb"></div>
+  <button class="nxtbtn" onclick="nextQ()">Next →</button>
+</div>
+
+<!-- TUTOR -->
+<div class="panel" id="panel-tutor">
+  <div class="ptitle">Quranic Tutor</div>
+  <div class="psub">Ask about any Quranic word, root, or concept</div>
+  <div class="qrow" id="tutorChips"></div>
+  <div class="chatbox" id="chatbox">
+    <div class="cmsg ai">
+      <div class="clbl">Tutor</div>
+      <div class="cbbl">بِسْمِ اللَّهِ — Welcome! I'm your Quranic Arabic tutor. Ask me about any word, root, or verse.
+        <span class="c-ar-msg">كيف يمكنني مساعدتك؟</span>
+      </div>
+    </div>
+  </div>
+  <div class="cinrow">
+    <input class="cin" id="chatIn" placeholder="Ask about any Quranic word or concept…" onkeydown="if(event.key==='Enter')sendChat()">
+    <button class="csend" onclick="sendChat()">Send</button>
+  </div>
+</div>
+
+<!-- PROGRESS -->
+<div class="panel" id="panel-prog">
+  <div class="ptitle">Progress</div>
+  <div class="psub">Your Quranic vocabulary journey</div>
+  <div class="psec">
+    <h3>Category Mastery</h3>
+    <div class="brow"><div class="blbl"><span>Core Words</span><span id="p0t">0%</span></div><div class="btrk"><div class="bfil g" id="p0" style="width:0%"></div></div></div>
+    <div class="brow"><div class="blbl"><span>Allah & Attributes</span><span id="p1t">0%</span></div><div class="btrk"><div class="bfil go" id="p1" style="width:0%"></div></div></div>
+    <div class="brow"><div class="blbl"><span>Prayer & Worship</span><span id="p2t">0%</span></div><div class="btrk"><div class="bfil s" id="p2" style="width:0%"></div></div></div>
+    <div class="brow"><div class="blbl"><span>Creation & Nature</span><span id="p3t">0%</span></div><div class="btrk"><div class="bfil g" id="p3" style="width:0%"></div></div></div>
+    <div class="brow"><div class="blbl"><span>Ethics & Character</span><span id="p4t">0%</span></div><div class="btrk"><div class="bfil go" id="p4" style="width:0%"></div></div></div>
+  </div>
+  <div class="psec">
+    <h3>Session Stats</h3>
+    <div class="srow" style="margin-bottom:0">
+      <div class="stat"><div class="sn" id="pgCards">0</div><div class="sl">Words Seen</div></div>
+      <div class="stat"><div class="sn" id="pgEasy">0</div><div class="sl">Known</div></div>
+      <div class="stat"><div class="sn" id="pgAcc">—</div><div class="sl">Quiz Acc.</div></div>
+    </div>
+  </div>
+  <div class="psec"><h3>Activity · Last 35 Days</h3><div class="hmwrap" id="hmwrap"></div></div>
+  <div class="tip">
+    <span>📖</span>
+    <div>The word <span class="tip-ar">رَحْمَة</span> (rahma — mercy) appears over 300 times in the Quran. Understanding root words unlocks hundreds of related words at once.</div>
+  </div>
+</div>
+
+<script>
+// ── QURANIC VOCABULARY ──────────────────────────────────────────────
+const VOCAB = [
+  // CORE WORDS
+  {ar:'اللَّهُ',rom:'Allah',en:'God / Allah',root:'أ-ل-ه',occur:'2699 times',ex:'بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ',exEn:'In the name of Allah, the Most Gracious, the Most Merciful',cat:'core'},
+  {ar:'رَبّ',rom:'Rabb',en:'Lord / Sustainer',root:'ر-ب-ب',occur:'980 times',ex:'الْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ',exEn:'All praise is due to Allah, Lord of all the worlds',cat:'core'},
+  {ar:'رَحْمَة',rom:'Rahma',en:'Mercy / Compassion',root:'ر-ح-م',occur:'339 times',ex:'وَرَحْمَتِي وَسِعَتْ كُلَّ شَيْءٍ',exEn:'And My mercy encompasses all things',cat:'core'},
+  {ar:'عِلْم',rom:"'Ilm",en:'Knowledge',root:'ع-ل-م',occur:'854 times',ex:'وَفَوْقَ كُلِّ ذِي عِلْمٍ عَلِيمٌ',exEn:'And above every possessor of knowledge is one more knowing',cat:'core'},
+  {ar:'حَقّ',rom:'Haqq',en:'Truth / Right',root:'ح-ق-ق',occur:'287 times',ex:'ذَٰلِكَ بِأَنَّ اللَّهَ هُوَ الْحَقُّ',exEn:'That is because Allah is the Truth',cat:'core'},
+  {ar:'نُور',rom:'Nur',en:'Light',root:'ن-و-ر',occur:'43 times',ex:'اللَّهُ نُورُ السَّمَاوَاتِ وَالْأَرْضِ',exEn:'Allah is the Light of the heavens and the earth',cat:'core'},
+  {ar:'كِتَاب',rom:'Kitab',en:'Book / Scripture',root:'ك-ت-ب',occur:'261 times',ex:'ذَٰلِكَ الْكِتَابُ لَا رَيْبَ فِيهِ',exEn:'This is the Book about which there is no doubt',cat:'core'},
+  {ar:'آيَة',rom:'Ayah',en:'Sign / Verse',root:'أ-ي-ي',occur:'382 times',ex:'وَمِنْ آيَاتِهِ خَلْقُ السَّمَاوَاتِ وَالْأَرْضِ',exEn:'And of His signs is the creation of the heavens and the earth',cat:'core'},
+  {ar:'إِيمَان',rom:'Iman',en:'Faith / Belief',root:'أ-م-ن',occur:'45 times',ex:'وَزَادَهُمْ إِيمَانًا',exEn:'And it increased them in faith',cat:'core'},
+  {ar:'صَبْر',rom:'Sabr',en:'Patience / Perseverance',root:'ص-ب-ر',occur:'90 times',ex:'إِنَّ اللَّهَ مَعَ الصَّابِرِينَ',exEn:'Indeed, Allah is with the patient',cat:'core'},
+
+  // ALLAH & ATTRIBUTES
+  {ar:'الرَّحْمَٰن',rom:'Ar-Rahman',en:'The Most Gracious',root:'ر-ح-م',occur:'57 times',ex:'الرَّحْمَٰنُ عَلَّمَ الْقُرْآنَ',exEn:'The Most Gracious taught the Quran',cat:'allah'},
+  {ar:'الرَّحِيم',rom:'Ar-Rahim',en:'The Most Merciful',root:'ر-ح-م',occur:'95 times',ex:'وَكَانَ بِالْمُؤْمِنِينَ رَحِيمًا',exEn:'And He is ever Merciful to the believers',cat:'allah'},
+  {ar:'الْعَلِيم',rom:"Al-'Alim",en:'The All-Knowing',root:'ع-ل-م',occur:'157 times',ex:'وَاللَّهُ عَلِيمٌ حَكِيمٌ',exEn:'And Allah is All-Knowing, All-Wise',cat:'allah'},
+  {ar:'الْحَكِيم',rom:'Al-Hakim',en:'The All-Wise',root:'ح-ك-م',occur:'97 times',ex:'إِنَّكَ أَنتَ الْعَزِيزُ الْحَكِيمُ',exEn:'Indeed You are the Exalted in Might, the Wise',cat:'allah'},
+  {ar:'الْقَدِير',rom:'Al-Qadir',en:'The All-Powerful',root:'ق-د-ر',occur:'45 times',ex:'إِنَّ اللَّهَ عَلَىٰ كُلِّ شَيْءٍ قَدِيرٌ',exEn:'Indeed, Allah is over all things competent',cat:'allah'},
+  {ar:'الْغَفُور',rom:'Al-Ghafur',en:'The Oft-Forgiving',root:'غ-ف-ر',occur:'91 times',ex:'إِنَّهُ كَانَ غَفُورًا رَّحِيمًا',exEn:'Indeed He is ever Forgiving and Merciful',cat:'allah'},
+  {ar:'الْكَرِيم',rom:'Al-Karim',en:'The Most Generous',root:'ك-ر-م',occur:'9 times',ex:'يَا أَيُّهَا الْإِنسَانُ مَا غَرَّكَ بِرَبِّكَ الْكَرِيمِ',exEn:'O mankind, what has deceived you concerning your Lord, the Generous',cat:'allah'},
+  {ar:'الْوَدُود',rom:'Al-Wadud',en:'The Most Loving',root:'و-د-د',occur:'2 times',ex:'وَهُوَ الْغَفُورُ الْوَدُودُ',exEn:'And He is the Forgiving, the Loving',cat:'allah'},
+
+  // PRAYER & WORSHIP
+  {ar:'صَلَاة',rom:'Salah',en:'Prayer',root:'ص-ل-و',occur:'99 times',ex:'أَقِيمُوا الصَّلَاةَ وَآتُوا الزَّكَاةَ',exEn:'Establish prayer and give zakah',cat:'prayer'},
+  {ar:'دُعَاء',rom:"Du'a",en:'Supplication / Prayer',root:'د-ع-و',occur:'13 times',ex:'ادْعُونِي أَسْتَجِبْ لَكُمْ',exEn:'Call upon Me; I will respond to you',cat:'prayer'},
+  {ar:'ذِكْر',rom:'Dhikr',en:'Remembrance of Allah',root:'ذ-ك-ر',occur:'292 times',ex:'أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ',exEn:'Verily in the remembrance of Allah do hearts find rest',cat:'prayer'},
+  {ar:'تَوْبَة',rom:'Tawbah',en:'Repentance',root:'ت-و-ب',occur:'17 times',ex:'إِنَّ اللَّهَ يُحِبُّ التَّوَّابِينَ',exEn:'Indeed Allah loves those who are constantly repentant',cat:'prayer'},
+  {ar:'تَقْوَى',rom:'Taqwa',en:'God-consciousness / Piety',root:'و-ق-ي',occur:'87 times',ex:'إِنَّ أَكْرَمَكُمْ عِندَ اللَّهِ أَتْقَاكُمْ',exEn:'Indeed the most noble of you in the sight of Allah is the most righteous',cat:'prayer'},
+  {ar:'إِسْلَام',rom:'Islam',en:'Submission to Allah',root:'س-ل-م',occur:'8 times',ex:'إِنَّ الدِّينَ عِندَ اللَّهِ الْإِسْلَامُ',exEn:'Indeed the religion in the sight of Allah is Islam',cat:'prayer'},
+
+  // CREATION & NATURE
+  {ar:'سَمَاء',rom:'Sama',en:'Sky / Heaven',root:'س-م-و',occur:'392 times',ex:'خَلَقَ السَّمَاوَاتِ وَالْأَرْضَ',exEn:'He created the heavens and the earth',cat:'creation'},
+  {ar:'أَرْض',rom:'Ard',en:'Earth / Land',root:'أ-ر-ض',occur:'461 times',ex:'وَالْأَرْضَ وَضَعَهَا لِلْأَنَامِ',exEn:'And the earth He laid out for His creatures',cat:'creation'},
+  {ar:'مَاء',rom:"Ma'",en:'Water',root:'م-و-ه',occur:'63 times',ex:'وَجَعَلْنَا مِنَ الْمَاءِ كُلَّ شَيْءٍ حَيٍّ',exEn:'And We made from water every living thing',cat:'creation'},
+  {ar:'شَمْس',rom:'Shams',en:'Sun',root:'ش-م-س',occur:'33 times',ex:'وَالشَّمْسُ تَجْرِي لِمُسْتَقَرٍّ لَّهَا',exEn:'And the sun runs on its fixed course',cat:'creation'},
+  {ar:'قَلْب',rom:'Qalb',en:'Heart',root:'ق-ل-ب',occur:'168 times',ex:'إِلَّا مَنْ أَتَى اللَّهَ بِقَلْبٍ سَلِيمٍ',exEn:'Except one who comes to Allah with a sound heart',cat:'creation'},
+  {ar:'إِنسَان',rom:'Insan',en:'Human being',root:'أ-ن-س',occur:'65 times',ex:'لَقَدْ خَلَقْنَا الْإِنسَانَ فِي أَحْسَنِ تَقْوِيمٍ',exEn:'We have certainly created man in the best form',cat:'creation'},
+
+  // ETHICS & CHARACTER
+  {ar:'عَدْل',rom:"'Adl",en:'Justice / Equity',root:'ع-د-ل',occur:'28 times',ex:'إِنَّ اللَّهَ يَأْمُرُ بِالْعَدْلِ وَالْإِحْسَانِ',exEn:'Indeed Allah commands justice and good conduct',cat:'ethics'},
+  {ar:'إِحْسَان',rom:'Ihsan',en:'Excellence / Goodness',root:'ح-س-ن',occur:'12 times',ex:'إِنَّ اللَّهَ يُحِبُّ الْمُحْسِنِينَ',exEn:'Indeed Allah loves those who do good',cat:'ethics'},
+  {ar:'صِدْق',rom:'Sidq',en:'Truthfulness',root:'ص-د-ق',occur:'155 times',ex:'يَا أَيُّهَا الَّذِينَ آمَنُوا اتَّقُوا اللَّهَ وَكُونُوا مَعَ الصَّادِقِينَ',exEn:'O you who believe, fear Allah and be with the truthful',cat:'ethics'},
+  {ar:'شُكْر',rom:'Shukr',en:'Gratitude / Thankfulness',root:'ش-ك-ر',occur:'75 times',ex:'لَئِن شَكَرْتُمْ لَأَزِيدَنَّكُمْ',exEn:'If you are grateful I will surely increase you in favor',cat:'ethics'},
+  {ar:'تَوَكُّل',rom:'Tawakkul',en:'Reliance on Allah',root:'و-ك-ل',occur:'7 times',ex:'وَعَلَى اللَّهِ فَلْيَتَوَكَّلِ الْمُؤْمِنُونَ',exEn:'And upon Allah let the believers rely',cat:'ethics'},
+];
+
+const VERSES = [
+  {ref:'Al-Fatiha 1:1',ar:'بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ',en:'In the name of Allah, the Most Gracious, the Most Merciful',cat:'fatiha'},
+  {ref:'Al-Fatiha 1:2',ar:'الْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ',en:'All praise is due to Allah, Lord of all the worlds',cat:'fatiha'},
+  {ref:'Al-Fatiha 1:3',ar:'الرَّحْمَٰنِ الرَّحِيمِ',en:'The Most Gracious, the Most Merciful',cat:'fatiha'},
+  {ref:'Al-Baqarah 2:255',ar:'اللَّهُ لَا إِلَٰهَ إِلَّا هُوَ الْحَيُّ الْقَيُّومُ',en:'Allah — there is no deity except Him, the Ever-Living, the Sustainer of existence',cat:'ayatul-kursi'},
+  {ref:'Al-Baqarah 2:286',ar:'لَا يُكَلِّفُ اللَّهُ نَفْسًا إِلَّا وُسْعَهَا',en:'Allah does not burden a soul beyond that it can bear',cat:'key-verses'},
+  {ref:'Al-Imran 3:173',ar:'حَسْبُنَا اللَّهُ وَنِعْمَ الْوَكِيلُ',en:'Sufficient for us is Allah, and He is the best Disposer of affairs',cat:'key-verses'},
+  {ref:'Al-Inshirah 94:5-6',ar:'فَإِنَّ مَعَ الْعُسْرِ يُسْرًا ۝ إِنَّ مَعَ الْعُسْرِ يُسْرًا',en:'For indeed, with hardship will be ease. Indeed, with hardship will be ease',cat:'key-verses'},
+  {ref:'Az-Zumar 39:53',ar:'إِنَّ اللَّهَ يَغْفِرُ الذُّنُوبَ جَمِيعًا',en:'Indeed, Allah forgives all sins',cat:'key-verses'},
+];
+
+const ROOTS = [
+  {root:'ر-ح-م',meaning:'Mercy, compassion',words:['رَحْمَة (mercy)','الرَّحْمَٰن (Most Gracious)','الرَّحِيم (Most Merciful)','رَحِيم (merciful)'],note:'This root appears over 300 times. Allah describes Himself with two names from this root in every surah.'},
+  {root:'ع-ل-م',meaning:'Knowledge, to know',words:['عِلْم (knowledge)','عَالِم (scholar)','الْعَلِيم (All-Knowing)','مَعْلُوم (known)'],note:'Understanding this root helps you recognize references to knowledge and Allah\'s omniscience throughout the Quran.'},
+  {root:'ك-ت-ب',meaning:'To write, book',words:['كِتَاب (book)','كَتَبَ (he wrote)','كَاتِب (writer)','مَكْتُوب (written/destined)'],note:'From this root comes the concept of divine decree — what Allah has written is destined.'},
+  {root:'س-ل-م',meaning:'Peace, submission, safety',words:['إِسْلَام (Islam)','مُسْلِم (Muslim)','سَلَام (peace)','سَلِيم (sound/healthy)'],note:'The greeting السلام عليكم comes from this root — wishing peace upon others.'},
+  {root:'ح-م-د',meaning:'Praise, thankfulness',words:['حَمْد (praise)','الْحَمْدُ لِلَّهِ (all praise to Allah)','مُحَمَّد (Muhammad)','أَحْمَد (most praised)'],note:'The name Muhammad comes from this root — the praised one. Alhamdulillah is the most frequent phrase of gratitude.'},
+  {root:'ص-ب-ر',meaning:'Patience, perseverance',words:['صَبْر (patience)','صَابِر (patient)','اصْبِرُوا (be patient)','الصَّابِرِين (the patient ones)'],note:'Sabr is mentioned extensively — Allah promises He is with those who are patient.'},
+];
+
+const VERSE_CATS = ['all','fatiha','ayatul-kursi','key-verses'];
+const VERSE_LABELS = {all:'All',fatiha:'Al-Fatiha','ayatul-kursi':'Ayatul Kursi','key-verses':'Key Verses'};
+const BASE_CATS = ['all','core','allah','prayer','creation','ethics'];
+const CAT_LABELS = {all:'All',core:'Core Words',allah:"Allah's Names",prayer:'Prayer',creation:'Creation',ethics:'Ethics'};
+
+const TUTOR_CHIPS = [
+  {l:'Word breakdown ↗',p:'You are my Quranic Arabic tutor. Take the word رَحْمَة and break it down completely — root letters, meaning, how many times in Quran, related words, and example verse.'},
+  {l:'Root lesson ↗',p:'You are my Quranic Arabic tutor. Teach me about the root ع-ل-م and all the important words that come from it in the Quran.'},
+  {l:'Al-Fatiha ↗',p:'You are my Quranic Arabic tutor. Walk me through Surah Al-Fatiha word by word — Arabic, transliteration, meaning, and any important grammar notes.'},
+  {l:"99 Names ↗",p:"You are my Quranic Arabic tutor. Teach me 5 of Allah's most important names from the Quran — Arabic, meaning, root, and where they appear."},
+  {l:'Grammar tip ↗',p:'You are my Quranic Arabic tutor. Explain one important Quranic Arabic grammar concept that helps with understanding the Quran better.'},
+  {l:'Quiz me ↗',p:'You are my Quranic Arabic tutor. Quiz me on Quranic vocabulary — give me a word in Arabic and ask me the meaning. Go one at a time.'},
+];
+
+// ── STATE ──────────────────────────────────────────────────────────
+const S = {
+  seen:new Set(), easy:new Set(),
+  qSc:0, qTot:0, qStrk:0, streak:0,
+  curCat:'all', batch:[], idx:0,
+  verseCat:'all',
+  aiCats:{},
+  genTopic:'',
+};
+
+function loadState(){
+  try{
+    const d=JSON.parse(localStorage.getItem('quranicVivo1')||'{}');
+    S.seen=new Set(d.seen||[]); S.easy=new Set(d.easy||[]);
+    S.qSc=d.qs||0; S.qTot=d.qt||0; S.streak=d.streak||0;
+    const today=new Date().toDateString();
+    if(d.ld!==today){
+      S.streak=(d.ld===new Date(Date.now()-86400000).toDateString())?S.streak+1:1;
+      saveState();
+    }
+    if(d.aiCats){
+      Object.entries(d.aiCats).forEach(([k,info])=>{
+        S.aiCats[k]=info.label; CAT_LABELS[k]=info.label;
+        (info.words||[]).forEach(w=>VOCAB.push(w));
+      });
+    }
+  }catch(e){}
+  document.getElementById('streakNum').textContent=S.streak;
+}
+
+function saveState(){
+  const aiData={};
+  Object.entries(S.aiCats).forEach(([k,lbl])=>{
+    aiData[k]={label:lbl,words:VOCAB.filter(v=>v.cat===k)};
+  });
+  localStorage.setItem('quranicVivo1',JSON.stringify({
+    seen:[...S.seen],easy:[...S.easy],
+    qs:S.qSc,qt:S.qTot,streak:S.streak,
+    ld:new Date().toDateString(),aiCats:aiData
+  }));
+}
+
+// ── TTS ──────────────────────────────────────────────────────────────
+function speak(txt){
+  if(!window.speechSynthesis)return;
+  const u=new SpeechSynthesisUtterance(txt);
+  u.lang='ar-SA'; u.rate=0.78;
+  const v=speechSynthesis.getVoices().find(x=>x.lang.startsWith('ar'));
+  if(v)u.voice=v;
+  speechSynthesis.cancel(); speechSynthesis.speak(u);
+}
+
+// ── TABS ─────────────────────────────────────────────────────────────
+function showTab(id,btn){
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('panel-'+id).classList.add('active');
+  btn.classList.add('active');
+  window.scrollTo(0,0);
+  if(id==='prog')renderProg();
+  if(id==='quiz')renderQuiz();
+  if(id==='cards')showCard();
+}
+
+// ── CHIPS ─────────────────────────────────────────────────────────────
+function allCats(){return [...BASE_CATS,...Object.keys(S.aiCats)];}
+
+function buildChips(elId,active,onPick){
+  const g=document.getElementById(elId); g.innerHTML='';
+  allCats().forEach(c=>{
+    const lbl=CAT_LABELS[c]||(c.replace('ai_','').replace(/_/g,' '));
+    const d=document.createElement('div');
+    d.className='chip'+(c===active?' active':'');
+    d.textContent=lbl;
+    d.onclick=()=>{
+      onPick(c);
+      document.querySelectorAll('#'+elId+' .chip').forEach(x=>x.classList.remove('active'));
+      d.classList.add('active');
+    };
+    g.appendChild(d);
+  });
+}
+
+function buildVerseChips(){
+  const g=document.getElementById('verseChips'); g.innerHTML='';
+  VERSE_CATS.forEach(c=>{
+    const d=document.createElement('div');
+    d.className='chip'+(c===S.verseCat?' active':'');
+    d.textContent=VERSE_LABELS[c];
+    d.onclick=()=>{
+      S.verseCat=c;
+      document.querySelectorAll('#verseChips .chip').forEach(x=>x.classList.remove('active'));
+      d.classList.add('active');
+      buildVerseList(c);
+    };
+    g.appendChild(d);
+  });
+}
+
+// ── FLASHCARDS ────────────────────────────────────────────────────────
+function fVocab(cat){return cat==='all'?[...VOCAB]:VOCAB.filter(v=>v.cat===cat);}
+
+function showCard(){
+  const cards=fVocab(S.curCat);
+  if(!cards.length)return;
+  if(!S.batch.length)S.batch=[...Array(cards.length).keys()].sort(()=>Math.random()-0.5);
+  S.idx=Math.min(S.idx,S.batch.length-1);
+  const c=cards[S.batch[S.idx]];
+  document.getElementById('theCard').classList.remove('flipped');
+  document.getElementById('cAr').textContent=c.ar;
+  document.getElementById('cRom').textContent=c.rom;
+  document.getElementById('cRoot').textContent='Root: '+c.root;
+  document.getElementById('cEn').textContent=c.en;
+  document.getElementById('cOccur').textContent=c.occur+' in the Quran';
+  document.getElementById('cExAr').textContent=c.ex||'';
+  document.getElementById('cExEn').textContent=c.exEn||'';
+  document.getElementById('fcCtr').textContent='Word '+(S.idx+1)+' of '+cards.length;
+  document.getElementById('fcBar').style.width=((S.idx+1)/cards.length*100)+'%';
+  S.seen.add(c.ar); saveState(); updFC();
+  setTimeout(()=>speak(c.ar),200);
+}
+
+function flipCard(){const card=document.getElementById('theCard');card.classList.toggle('flipped');if(card.classList.contains('flipped')){const ex=document.getElementById('cExAr').textContent;if(ex)setTimeout(()=>speak(ex),600);}}
+function spkCard(){const c=fVocab(S.curCat);if(c.length)speak(c[S.batch[S.idx]].ar);}
+function rate(r){
+  const c=fVocab(S.curCat);
+  if(r==='easy')S.easy.add(c[S.batch[S.idx]].ar);
+  saveState(); S.idx=(S.idx+1)%S.batch.length; showCard();
+}
+function shuffle(){S.batch=[];showCard();}
+function updFC(){
+  document.getElementById('fcSeen').textContent=S.seen.size;
+  document.getElementById('fcEasy').textContent=S.easy.size;
+  document.getElementById('fcLeft').textContent=Math.max(0,VOCAB.length-S.seen.size);
+}
+
+// ── GENERATE ──────────────────────────────────────────────────────────
+function doGen(){const t=document.getElementById('genIn').value.trim();if(t)doGenT(t);}
+
+function doGenT(topic){
+  if(!topic)return;
+  S.genTopic=topic;
+  document.getElementById('genIn').value=topic;
+  document.getElementById('genBtn').disabled=true;
+  const st=document.getElementById('genSt');
+  st.textContent='⏳ Generating Quranic words…'; st.style.color='var(--gold)';
+  document.getElementById('pasteArea').style.display='none';
+
+  callAPI(
+    [{role:'user',content:'Generate exactly 8 Quranic Arabic words related to the theme "'+topic+'". Reply with ONLY a raw JSON array. Format: [{"ar":"Arabic word with tashkeel/diacritics","rom":"transliteration","en":"English meaning","root":"X-X-X root letters","occur":"approximate Quranic occurrences","ex":"short Quranic verse example in Arabic","exEn":"English translation of verse"}]. Focus on words actually found in the Quran.'}],
+    'You are a Quranic Arabic expert. Output ONLY a raw JSON array starting with [ and ending with ]. No markdown, no explanation. All Arabic words must have diacritical marks (tashkeel).',
+    1400
+  ).then(raw=>{
+    const ok=tryLoad(raw,topic);
+    if(!ok){
+      st.textContent='Paste Claude response below:';
+      st.style.color='var(--gold)';
+      document.getElementById('pasteArea').style.display='block';
+    }
+    document.getElementById('genBtn').disabled=false;
+  }).catch(err=>{
+    st.textContent='✗ '+err.message;
+    st.style.color='var(--amber)';
+    document.getElementById('pasteArea').style.display='block';
+    document.getElementById('genBtn').disabled=false;
+  });
+}
+
+function tryLoad(raw,topic){
+  try{
+    const m=raw.match(/\[[\s\S]*\]/);
+    if(!m)return false;
+    const words=JSON.parse(m[0]);
+    if(!Array.isArray(words)||!words.length)return false;
+    const key='ai_'+topic.toLowerCase().replace(/\W+/g,'_').slice(0,28);
+    const label='✨ '+topic.charAt(0).toUpperCase()+topic.slice(1);
+    const normed=words.map(w=>({
+      ar:w.ar||'', rom:w.rom||w.romanization||'',
+      en:w.en||w.english||w.meaning||'',
+      root:w.root||'', occur:w.occur||w.occurrences||'',
+      ex:w.ex||w.example||'', exEn:w.exEn||w.example_en||'', cat:key
+    })).filter(w=>w.ar&&w.en);
+    if(!normed.length)return false;
+    for(let i=VOCAB.length-1;i>=0;i--){if(VOCAB[i].cat===key)VOCAB.splice(i,1);}
+    normed.forEach(w=>VOCAB.push(w));
+    S.aiCats[key]=label; CAT_LABELS[key]=label; saveState();
+    buildChips('catChips',key,c=>{S.curCat=c;S.batch=[];showCard();});
+    S.curCat=key; S.batch=[]; showCard();
+    const st=document.getElementById('genSt');
+    st.textContent='✓ '+normed.length+' Quranic words for "'+topic+'" loaded!';
+    st.style.color='var(--sage)';
+    document.getElementById('pasteTA').value='';
+    document.getElementById('pasteArea').style.display='none';
+    document.getElementById('genIn').value='';
+    return true;
+  }catch(e){return false;}
+}
+
+function loadPaste(){
+  const raw=document.getElementById('pasteTA').value.trim();
+  const st=document.getElementById('genSt');
+  if(!raw){st.textContent='✗ Nothing pasted';st.style.color='var(--amber)';return;}
+  const ok=tryLoad(raw,S.genTopic||'custom');
+  if(!ok){st.textContent='✗ Could not parse — copy the full JSON array';st.style.color='var(--amber)';}
+}
+
+// ── VERSES ────────────────────────────────────────────────────────────
+function buildVerseList(cat){
+  const el=document.getElementById('verseList'); el.innerHTML='';
+  (cat==='all'?VERSES:VERSES.filter(v=>v.cat===cat)).forEach(v=>{
+    const d=document.createElement('div'); d.className='vcard';
+    d.innerHTML=
+      '<div class="v-ar">'+v.ar+'</div>'+
+      '<div class="v-en">'+v.en+'</div>'+
+      '<div class="v-ref">'+v.ref+'</div>'+
+      '<button class="v-spk" onclick="speak(\''+v.ar.replace(/'/g,"\\'")+'\')" >🔊 Listen</button>';
+    el.appendChild(d);
+  });
+}
+
+// ── ROOTS ─────────────────────────────────────────────────────────────
+function buildRoots(){
+  const el=document.getElementById('rootList'); el.innerHTML='';
+  ROOTS.forEach(r=>{
+    const d=document.createElement('div');
+    d.style.cssText='background:var(--white);border:1.5px solid var(--light);border-radius:11px;padding:16px;margin-bottom:12px;';
+    const words=r.words.map(w=>'<span style="background:var(--light);border-radius:5px;padding:3px 8px;font-size:0.7rem;margin:2px;display:inline-block;font-family:DM Mono,monospace;">'+w+'</span>').join('');
+    d.innerHTML=
+      '<div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;">'+
+        '<div style="font-family:Amiri,serif;font-size:1.8rem;color:var(--green2);direction:rtl;">'+r.root+'</div>'+
+        '<div><div style="font-family:Fraunces,serif;font-size:1rem;font-weight:700;">'+r.meaning+'</div>'+
+        '<div style="font-size:0.62rem;color:var(--dusty);margin-top:1px;">root · ج-ذ-ر</div></div>'+
+      '</div>'+
+      '<div style="display:flex;flex-wrap:wrap;gap:4px;margin-bottom:10px;">'+words+'</div>'+
+      '<div style="font-size:0.73rem;color:var(--dusty);line-height:1.6;">'+r.note+'</div>';
+    el.appendChild(d);
+  });
+}
+
+// ── QUIZ ──────────────────────────────────────────────────────────────
+let qCard=null,qDone=false;
+function renderQuiz(){
+  qDone=false;
+  qCard=VOCAB[Math.floor(Math.random()*VOCAB.length)];
+  document.getElementById('qAr').textContent=qCard.ar;
+  document.getElementById('qRom').textContent=qCard.rom+' · '+qCard.root;
+  document.getElementById('qFb').textContent='';
+  document.getElementById('qFb').className='q-fb';
+  S.qTot++;
+  document.getElementById('qCtr').textContent='Question '+S.qTot;
+  document.getElementById('qBar').style.width=Math.min(S.qTot*4,100)+'%';
+  const wrongs=VOCAB.filter(v=>v.en!==qCard.en).sort(()=>Math.random()-0.5).slice(0,3);
+  const opts=[qCard,...wrongs].sort(()=>Math.random()-0.5);
+  const c=document.getElementById('qOpts'); c.innerHTML='';
+  opts.forEach(o=>{
+    const d=document.createElement('div'); d.className='q-opt'; d.textContent=o.en;
+    d.onclick=()=>checkQ(o.en,d); c.appendChild(d);
+  });
+  updQ(); setTimeout(()=>speak(qCard.ar),300);
+}
+function checkQ(ch,el){
+  if(qDone)return; qDone=true;
+  document.querySelectorAll('.q-opt').forEach(o=>{
+    o.classList.add('dis');
+    if(o.textContent===qCard.en)o.classList.add('cor');
+  });
+  if(ch===qCard.en){
+    el.classList.remove('dis'); el.classList.add('cor');
+    S.qSc++; S.qStrk++;
+    document.getElementById('qFb').textContent='✓ Correct!'+(S.qStrk>1?' '+S.qStrk+' in a row!':'');
+    document.getElementById('qFb').className='q-fb g';
+  }else{
+    el.classList.remove('dis'); el.classList.add('wrg'); S.qStrk=0;
+    document.getElementById('qFb').textContent='✗ It means: '+qCard.en;
+    document.getElementById('qFb').className='q-fb b';
+  }
+  saveState(); updQ();
+}
+function nextQ(){renderQuiz();}
+function spkQuiz(){if(qCard)speak(qCard.ar);}
+function updQ(){
+  document.getElementById('qSc').textContent=S.qSc;
+  document.getElementById('qTot').textContent=S.qTot;
+  document.getElementById('qStrk').textContent=S.qStrk;
+}
+
+// ── API ────────────────────────────────────────────────────────────────
+async function callAPI(messages,system,maxTokens=1000){
+  const r=await fetch('/api/chat',{
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({model:'claude-sonnet-4-5',max_tokens:maxTokens,system,messages})
+  });
+  const d=await r.json();
+  if(!r.ok)throw new Error('API '+(d?.error?.message||r.status));
+  return d.content?.[0]?.text||'';
+}
+
+// ── TUTOR ──────────────────────────────────────────────────────────────
+const TUTOR_SYS='You are an expert Quranic Arabic tutor. Always show Arabic with full diacritics (tashkeel), transliteration, and meaning. Reference Quranic verses when relevant. Be warm, encouraging, and scholarly. Keep replies focused and practical.';
+let chatHistory=[];
+
+function buildTutor(){
+  const row=document.getElementById('tutorChips');
+  TUTOR_CHIPS.forEach(c=>{
+    const b=document.createElement('button'); b.className='qchip'; b.textContent=c.l;
+    b.onclick=()=>{document.getElementById('chatIn').value=c.p;sendChat();};
+    row.appendChild(b);
+  });
+}
+
+async function sendChat(){
+  const inp=document.getElementById('chatIn');
+  const txt=inp.value.trim(); if(!txt)return;
+  inp.value='';
+  addMsg('user',txt);
+  chatHistory.push({role:'user',content:txt});
+  const box=document.getElementById('chatbox');
+  const ty=document.createElement('div'); ty.className='cmsg ai';
+  ty.innerHTML='<div class="clbl">Tutor</div><div class="cbbl typing-dot">typing…</div>';
+  box.appendChild(ty); box.scrollTop=box.scrollHeight;
+  try{
+    const reply=await callAPI(chatHistory,TUTOR_SYS);
+    ty.remove(); addMsg('ai',reply);
+    chatHistory.push({role:'assistant',content:reply});
+    if(chatHistory.length>20)chatHistory=chatHistory.slice(-16);
+  }catch(e){ty.remove();addMsg('ai','⚠️ '+e.message);}
+}
+
+function addMsg(role,text){
+  const box=document.getElementById('chatbox');
+  const d=document.createElement('div'); d.className='cmsg '+role;
+  d.innerHTML='<div class="clbl">'+(role==='ai'?'Tutor':'You')+'</div><div class="cbbl">'+text.replace(/\n/g,'<br>')+'</div>';
+  box.appendChild(d); box.scrollTop=box.scrollHeight;
+}
+
+// ── PROGRESS ───────────────────────────────────────────────────────────
+function renderProg(){
+  ['core','allah','prayer','creation','ethics'].forEach((cat,i)=>{
+    const tot=VOCAB.filter(v=>v.cat===cat).length;
+    const done=VOCAB.filter(v=>v.cat===cat&&S.seen.has(v.ar)).length;
+    const pct=tot?Math.round(done/tot*100):0;
+    document.getElementById('p'+i+'t').textContent=pct+'%';
+    document.getElementById('p'+i).style.width=pct+'%';
+  });
+  document.getElementById('pgCards').textContent=S.seen.size;
+  document.getElementById('pgEasy').textContent=S.easy.size;
+  document.getElementById('pgAcc').textContent=S.qTot?Math.round(S.qSc/S.qTot*100)+'%':'—';
+  const hm=document.getElementById('hmwrap'); hm.innerHTML='';
+  for(let i=0;i<35;i++){
+    const c=document.createElement('div');
+    c.className='hmc '+(Math.random()>.55?'l'+Math.ceil(Math.random()*4):'');
+    hm.appendChild(c);
+  }
+}
+
+// ── INIT ───────────────────────────────────────────────────────────────
+loadState();
+buildChips('catChips','all',c=>{S.curCat=c;S.batch=[];showCard();});
+buildVerseChips();
+buildVerseList('all');
+buildRoots();
+buildTutor();
+showCard();
+renderQuiz();
+updFC();
+if(Object.keys(S.aiCats).length){
+  buildChips('catChips',S.curCat,c=>{S.curCat=c;S.batch=[];showCard();});
+}
+</script>
+</body>
+</html>
